@@ -114,3 +114,38 @@ ZFP→light-tasking diff checklist: custom board RTS dir + `s-bbpara.ads` + boar
 RT1062 `handler.S` vector table; BSP SysTick/NVIC/clock setup; tasking linker symbols;
 `pragma Profile (Jorvik)`; remove `No_Tasking`; keep `Last_Chance_Handler`. Cache/MPU setup
 (PJRC `configure_cache` as donor) only needed before enabling D-cache for FlexSPI/OCRAM/peripherals.
+
+### Phase 2 approach DECISION (two parallel best-practice surveys, 2026-06-23)
+
+**Confirmed best-practice (not a workaround): generate a custom light-tasking + embedded RTS for
+i.MX RT1062 via AdaCore `bb-runtimes`, working from the `damaki/community-bb-runtimes` fork**, and
+publish as Alire crates (`light_tasking_imxrt1062` / `embedded_imxrt1062`). Rationale:
+- Same generator that produced our `light-cortex-m7df` — canonical, tracks the toolchain.
+- The community fork is actively maintained (v15.4.0, May 2026) and has a **live precedent**: it
+  shipped **RP2350** light-tasking+embedded crates with **Ravenscar AND Jorvik** — a board AdaCore
+  doesn't ship, exactly our situation. Copy its recipe + Alire packaging.
+- GNAT light-tasking **enforces Jorvik by default** → Ada 2022 satisfied; GNARL base is SPARK-provable.
+- `embedded` (full tasking) is generated **free** from the same board definition.
+
+**De-risk:** no prior Ada i.MX RT port exists (first-of-kind), BUT the hardest, STM32-absent part —
+the **FlexSPI FCB/IVT boot image + ITCM/DTCM/FlexRAM memory map** — is exactly what our ZFP strawman
+already builds and **hardware-proves**. We port our proven `crt0.S`/`teensy41.ld`/FCB into the board
+definition; donor for the rest = bb-runtimes `stm32f7x9` (closest Cortex-M7DF).
+
+**Board files to author (donor `stm32f7x9`):** `build_rts.py` board class; `memory-map.ld` (our
+ITCM/DTCM/OCRAM/FlexSPI + boot headers); `setup_pll.adb` (i.MX **CCM/ANADIG PLL — set a KNOWN core
+clock**, e.g. 600 MHz — the ZFP "ROM default, don't care" no longer holds); `s-bbpara.ads`
+`Clock_Frequency` = that clock (SysTick driver `gnarl/s-bbbosu.adb` uses `Tick = Clock_Frequency/1000`
+@ 1 kHz); `a-intnam.ads` + `s-bbmcpa.ads` + `handler.S` (i.MX NVIC ~160 IRQs, regen via svd2ada);
+`start-common.S` (M7 cache/FPU + FlexRAM partition — from our crt0). Build via `ravenscar_build.gpr`.
+
+**Alternatives culled:** adapt `stm32f746disco` in-place = rots / not regenerable (use only as a file
+donor *inside* the fork); `cortex-gnat-rts` = FreeRTOS substrate, no M7/i.MX RT, GPL-3 no-exception →
+dead-end; **a0b** (godunko) = modern, Apache-2.0, `a0b_armv7m` covers M7, rides `light-cortex-m7df`
+(no GNARL port), STM32H723 M7 donor — but **NOT Ravenscar/Jorvik** (custom async) + bus-factor-1 →
+**held as FALLBACK** if strict Jorvik is ever relaxed; full `embedded` = comes free; Ada_Drivers_Library
+= HAL/drivers for the Infrastructure layer, not the runtime.
+
+**Effort:** realistically multi-day to ~1–3 weeks incl. bring-up — NOT a same-week item. Thursday demo
+= the ZFP blink (Ada) + Rust strawman; this Phase 2 proves the tasking architecture is **doable and
+quality**, which the survey confirms.
