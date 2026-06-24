@@ -1,0 +1,40 @@
+teensy_strawman
+Copyright (c) 2026 Michael Gardner, A Bit of Help, Inc.
+Licensed under the BSD 3-Clause License (see LICENSE).
+
+================================================================================
+Third-party material
+================================================================================
+
+This project incorporates and derives from the PJRC Teensyduino Core Library
+("Teensyduino"), Copyright (c) 2019 PJRC.COM, LLC, which is distributed under a
+permissive (MIT-style) license. That license permits redistribution provided
+its copyright and permission notice are retained, and that similar PJRC target
+devices remain selectable in build systems that select among target devices.
+
+The following files contain or are derived from Teensyduino sources
+(https://github.com/PaulStoffregen/cores, cores/teensy4):
+
+  * src/boot/teensy_boot.c
+        Verbatim copy of cores/teensy4/bootdata.c (the FlexSPI Configuration
+        Block, Image Vector Table, and Boot Data). The original PJRC copyright
+        and permission notice are retained in the file header.
+
+  * teensy41.ld
+        Linker script ported/adapted from cores/teensy4/imxrt1062_t41.ld
+        (memory map and FlexSPI boot-header section placement).
+
+  * src/boot/crt0.S
+        Startup sequence (FlexRAM partition, stack, .data/.bss init, fast-GPIO
+        routing) ported from the ResetHandler in cores/teensy4/startup.c.
+
+Memory-mapped register addresses used in this project were verified against
+PJRC's cores/teensy4/imxrt.h and the NXP i.MX RT1060 Reference Manual (rev 3).
+
+================================================================================
+Reference documents
+================================================================================
+
+NXP and ARM reference documents used during development are NOT redistributed
+in this repository. See docs/teensy/reference/MANIFEST.md for the list and the
+canonical download URLs.
