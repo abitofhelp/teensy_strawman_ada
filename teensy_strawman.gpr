@@ -1,0 +1,36 @@
+with "config/teensy_strawman_config.gpr";
+
+project Teensy_Strawman is
+
+   --  Cross-compile for bare-metal ARM with the ZFP (light) double-precision
+   --  Cortex-M7 runtime.  The runtime injects -mcpu=cortex-m7 -mfpu=fpv5-d16
+   --  -mfloat-abi=hard -mthumb itself (see its runtime.xml), so we do not repeat
+   --  the architecture flags here.
+   for Target use "arm-eabi";
+   for Runtime ("Ada") use "light-cortex-m7df";
+
+   for Languages use ("Ada", "C", "Asm_Cpp");
+   for Source_Dirs use ("src/**", "config/");
+   for Object_Dir use "obj/" & Teensy_Strawman_Config.Build_Profile;
+   for Create_Missing_Dirs use "True";
+   for Exec_Dir use "bin";
+   for Main use ("teensy_strawman.adb");
+
+   Linker_Script := Project'Project_Dir & "teensy41.ld";
+
+   package Compiler is
+      for Default_Switches ("Ada") use Teensy_Strawman_Config.Ada_Compiler_Switches;
+      --  Boot data (FCB/IVT/boot data) is the verbatim PJRC blob; select the 8 MB
+      --  Teensy 4.1 flash-size field.
+      for Default_Switches ("C") use ("-DARDUINO_TEENSY41", "-Os", "-ffreestanding");
+   end Compiler;
+
+   package Linker is
+      for Switches ("Ada") use ("-T", Linker_Script);
+   end Linker;
+
+   package Binder is
+      for Switches ("Ada") use ();  --  ZFP: no symbolic traceback
+   end Binder;
+
+end Teensy_Strawman;

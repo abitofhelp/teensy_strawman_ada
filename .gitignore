@@ -1,0 +1,10 @@
+/obj/
+/bin/
+/alire/
+/config/
+
+# Vendor reference docs: large binaries / third-party source.
+# See docs/teensy/reference/MANIFEST.md for the canonical download URLs.
+/docs/teensy/reference/*.pdf
+/docs/teensy/reference/*.png
+/docs/teensy/reference/pjrc_teensy4/

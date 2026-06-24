@@ -1,0 +1,12 @@
+name = "teensy_strawman"
+description = "how to configure the project for bare-metal on Teensy v4.1."
+version = "0.1.0-dev"
+
+authors = ["A Bit of Help, Inc. / Michael Gardner"]
+maintainers = ["A Bit of Help, Inc. / Michael Gardner <mjgardner@abitofhelp.com>"]
+maintainers-logins = ["abitofhelp"]
+licenses = "BSD-3-Clause"
+website = ""
+tags = ["ada", "strawman", "teensy", "app"]
+
+executables = ["teensy_strawman"]
