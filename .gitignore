@@ -8,3 +8,6 @@
 /docs/teensy/reference/*.pdf
 /docs/teensy/reference/*.png
 /docs/teensy/reference/pjrc_teensy4/
+
+# Local-only design-review packages (asks sent to external reviewers).
+/exports/
