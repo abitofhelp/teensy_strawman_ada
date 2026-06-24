@@ -18,8 +18,11 @@ is
    GPIO7_DR_SET   : constant Unsigned_32 := 16#4200_4084#;  --  atomic set
    GPIO7_DR_CLEAR : constant Unsigned_32 := 16#4200_4088#;  --  atomic clear
 
-   procedure Write    (Address : Unsigned_32; Value : Unsigned_32) with Inline_Always;
-   function  Read     (Address : Unsigned_32) return Unsigned_32   with Inline_Always;
-   procedure Set_Bits (Address : Unsigned_32; Mask  : Unsigned_32) with Inline_Always;
+   procedure Write (Address : Unsigned_32; Value : Unsigned_32)
+     with Inline_Always;
+   function Read (Address : Unsigned_32) return Unsigned_32
+     with Inline_Always;
+   procedure Set_Bits (Address : Unsigned_32; Mask : Unsigned_32)
+     with Inline_Always;
 
 end Registers;
